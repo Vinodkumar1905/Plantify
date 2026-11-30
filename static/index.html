@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102b20" />
+  <title>Plantify — Plant Disease Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --green:#1f7048; --dark:#102b20; --ink:#18251d; --muted:#718078; --line:#e3eae5; --paper:#f6f8f5; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:"DM Sans",sans-serif; }
+    .topbar { height:76px; display:flex; align-items:center; justify-content:space-between; padding:0 max(6vw,24px); background:#fff; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:10px; color:var(--dark); font:800 23px Manrope,sans-serif; letter-spacing:-1px; }
+    .brand-mark { width:35px; height:35px; display:grid; place-items:center; color:white; background:var(--green); border-radius:12px; font-size:20px; }
+    .top-note { color:var(--muted); font-size:13px; }
+    .hero { background:var(--dark); color:white; padding:66px 24px 88px; text-align:center; position:relative; overflow:hidden; }
+    .hero:before,.hero:after { content:""; position:absolute; border:1px solid #ffffff12; border-radius:50%; width:390px; height:390px; }
+    .hero:before { left:-190px; top:-220px; } .hero:after { right:-180px; bottom:-300px; }
+    .eyebrow { color:#a9d7b8; font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; }
+    h1 { font:800 clamp(34px,5vw,54px)/1.12 Manrope,sans-serif; letter-spacing:-2px; margin:15px 0; }
+    .hero p { color:#c2d3c8; max-width:600px; margin:0 auto; line-height:1.7; font-size:16px; }
+    main { width:min(900px, calc(100% - 36px)); margin:-42px auto 70px; position:relative; }
+    .panel { background:white; border:1px solid var(--line); border-radius:22px; padding:30px; box-shadow:0 18px 55px #102b2010; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; }
+    h2 { margin:0; font:700 21px Manrope,sans-serif; letter-spacing:-.5px; }
+    .formats { color:var(--muted); font-size:12px; }
+    .dropzone { min-height:260px; border:1.8px dashed #a9c5b2; border-radius:17px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; background:#fbfdfb; transition:.2s; cursor:pointer; }
+    .dropzone.dragover { border-color:var(--green); background:#f0f8f2; }
+    .upload-icon { width:58px; height:58px; border-radius:18px; background:#eaf4ed; display:grid; place-items:center; color:var(--green); font-size:27px; margin-bottom:15px; }
+    .dropzone strong { font:700 16px Manrope,sans-serif; }
+    .dropzone p { margin:8px 0 16px; color:var(--muted); font-size:13px; }
+    .browse { border:0; border-radius:9px; padding:11px 19px; background:var(--green); color:white; font-weight:700; cursor:pointer; font:600 13px "DM Sans"; }
+    input[type=file] { display:none; }
+    .preview-wrap { display:none; margin-top:18px; border:1px solid var(--line); border-radius:14px; padding:12px; align-items:center; gap:14px; }
+    .preview-wrap.show { display:flex; }
+    .preview-wrap img { width:76px; height:76px; object-fit:cover; border-radius:10px; }
+    .file-info { flex:1; min-width:0; } .file-info strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+    .file-info span { color:var(--muted); font-size:12px; }
+    .remove { border:0; background:#f3f5f3; border-radius:8px; padding:8px 11px; cursor:pointer; color:#59665e; }
+    .analyze { width:100%; border:0; margin-top:20px; padding:15px; border-radius:11px; color:white; background:var(--dark); font:700 14px "DM Sans"; cursor:pointer; transition:.2s; }
+    .analyze:hover:not(:disabled) { background:#1d5438; transform:translateY(-1px); }
+    .analyze:disabled { opacity:.42; cursor:not-allowed; }
+    .status { min-height:20px; text-align:center; color:var(--muted); font-size:13px; margin-top:12px; }
+    .result { display:none; margin-top:24px; border:1px solid #cfe4d5; border-radius:16px; padding:22px; background:#f5fbf6; }
+    .result.show { display:block; }
+    .result-label { color:var(--green); font-size:11px; text-transform:uppercase; letter-spacing:1.5px; font-weight:800; }
+    .result h3 { margin:8px 0 18px; font:800 25px Manrope,sans-serif; letter-spacing:-.7px; }
+    .confidence-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px; }
+    .track { height:9px; border-radius:20px; background:#dcebe0; overflow:hidden; }
+    .fill { height:100%; width:0; background:var(--green); border-radius:20px; transition:width .5s; }
+    .disclaimer { color:var(--muted); font-size:12px; line-height:1.6; margin:16px 0 0; }
+    footer { text-align:center; color:#8a968e; font-size:12px; padding:0 20px 35px; }
+    @media(max-width:600px) { .top-note{display:none} .hero{padding:52px 20px 75px} .panel{padding:20px} .section-head{align-items:flex-start; flex-direction:column} .dropzone{min-height:230px} }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✳</span> plantify</div>
+    <div class="top-note">AI-powered plant health assistant</div>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">A clearer picture of plant health</div>
+    <h1>Let’s keep your plants<br>thriving.</h1>
+    <p>Upload a clear photograph of a plant leaf. Plantify will analyze it and return the disease predicted by your machine-learning model.</p>
+  </section>
+  <main>
+    <section class="panel">
+      <div class="section-head">
+        <h2>Upload a leaf image</h2>
+        <span class="formats">JPG · JPEG · PNG · WEBP · Max 10 MB</span>
+      </div>
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose a plant image">
+        <div class="upload-icon">↥</div>
+        <strong>Drag and drop your image here</strong>
+        <p>For best results, use a well-lit, in-focus photo of one leaf.</p>
+        <button class="browse" id="browseBtn" type="button">Choose image</button>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <div class="preview-wrap" id="previewWrap">
+        <img id="preview" alt="Selected leaf preview">
+        <div class="file-info"><strong id="fileName"></strong><span id="fileSize"></span></div>
+        <button class="remove" id="removeBtn" type="button">Remove</button>
+      </div>
+      <button class="analyze" id="analyzeBtn" disabled>Analyze plant image&nbsp; →</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <section class="result" id="result" aria-live="polite">
+        <div class="result-label">Prediction complete</div>
+        <h3 id="diseaseName">—</h3>
+        <div class="confidence-row"><span>Model confidence</span><strong id="confidenceValue">—</strong></div>
+        <div class="track"><div class="fill" id="confidenceFill"></div></div>
+        <p class="disclaimer">This is an AI model prediction, not a laboratory diagnosis. Confirm uncertain results with a qualified agricultural expert before treating the plant.</p>
+      </section>
+    </section>
+  </main>
+  <footer>Plantify · Supporting healthier plants through machine learning</footer>
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const dropzone = document.getElementById("dropzone");
+    const browseBtn = document.getElementById("browseBtn");
+    const previewWrap = document.getElementById("previewWrap");
+    const preview = document.getElementById("preview");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const statusEl = document.getElementById("status");
+    const result = document.getElementById("result");
+    let selectedFile = null;
+    let previewUrl = null;
+
+    function setFile(file) {
+      if (!file) return;
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowed.includes(file.type)) { statusEl.textContent = "Please choose a JPG, PNG, or WEBP image."; return; }
+      if (file.size > 10 * 1024 * 1024) { statusEl.textContent = "Image must be 10 MB or smaller."; return; }
+      selectedFile = file;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      preview.src = previewUrl;
+      document.getElementById("fileName").textContent = file.name;
+      document.getElementById("fileSize").textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+      previewWrap.classList.add("show");
+      analyzeBtn.disabled = false;
+      result.classList.remove("show");
+      statusEl.textContent = "";
+    }
+    browseBtn.addEventListener("click", e => { e.stopPropagation(); fileInput.click(); });
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+    fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+    ["dragenter","dragover"].forEach(type => dropzone.addEventListener(type, e => { e.preventDefault(); dropzone.classList.add("dragover"); }));
+    ["dragleave","drop"].forEach(type => dropzone.addEventListener(type, e => { e.preventDefault(); dropzone.classList.remove("dragover"); }));
+    dropzone.addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+    document.getElementById("removeBtn").addEventListener("click", () => {
+      selectedFile = null; fileInput.value = ""; previewWrap.classList.remove("show");
+      analyzeBtn.disabled = true; result.classList.remove("show"); statusEl.textContent = "";
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      const body = new FormData();
+      body.append("file", selectedFile);
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analyzing image…";
+      statusEl.textContent = "Your image is being sent to the prediction model.";
+      result.classList.remove("show");
+      try {
+        const response = await fetch("/api/predict", { method: "POST", body });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Prediction request failed.");
+        if (!data.disease || data.confidence === undefined) throw new Error("The API response must contain disease and confidence.");
+        const confidence = Math.max(0, Math.min(100, Number(data.confidence)));
+        document.getElementById("diseaseName").textContent = data.disease;
+        document.getElementById("confidenceValue").textContent = `${confidence.toFixed(2)}%`;
+        document.getElementById("confidenceFill").style.width = `${confidence}%`;
+        result.classList.add("show");
+        statusEl.textContent = "Analysis finished.";
+      } catch (error) {
+        statusEl.textContent = error.message;
+      } finally {
+        analyzeBtn.disabled = !selectedFile;
+        analyzeBtn.textContent = "Analyze plant image  →";
+      }
+    });
+  </script>
+</body>
+</html>
